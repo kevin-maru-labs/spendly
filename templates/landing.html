@@ -20,7 +20,7 @@
         </p>
         <div class="hero-actions">
             <a href="{{ url_for('register') }}" class="btn-primary">Create free account</a>
-            <a href="#" class="btn-primary">See how it works</a>
+            <a href="#" class="btn-primary" id="openVideoModal">See how it works</a>
         </div>
     </div>
 
@@ -100,4 +100,54 @@
     </div>
 </section>
 
+<!-- Video Modal -->
+<div class="modal-overlay" id="videoModal">
+    <div class="modal-box">
+        <button class="modal-close" id="modalClose" aria-label="Close">&#x2715;</button>
+        <div class="modal-video">
+            <iframe id="videoFrame"
+                src=""
+                data-src="https://www.youtube.com/embed/qH1VOy7HKRs"
+                frameborder="0"
+                allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
+                allowfullscreen></iframe>
+        </div>
+    </div>
+</div>
+
+{% endblock %}
+
+{% block scripts %}
+<script>
+    const modal    = document.getElementById('videoModal');
+    const frame    = document.getElementById('videoFrame');
+    const closeBtn = document.getElementById('modalClose');
+
+    function openModal() {
+        frame.src = frame.dataset.src + '?autoplay=1';
+        modal.classList.add('is-open');
+        document.body.style.overflow = 'hidden';
+    }
+
+    function closeModal() {
+        modal.classList.remove('is-open');
+        frame.src = '';
+        document.body.style.overflow = '';
+    }
+
+    document.getElementById('openVideoModal').addEventListener('click', function (e) {
+        e.preventDefault();
+        openModal();
+    });
+
+    closeBtn.addEventListener('click', closeModal);
+
+    modal.addEventListener('click', function (e) {
+        if (e.target === modal) closeModal();
+    });
+
+    document.addEventListener('keydown', function (e) {
+        if (e.key === 'Escape') closeModal();
+    });
+</script>
 {% endblock %}
