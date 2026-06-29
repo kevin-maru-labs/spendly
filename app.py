@@ -24,6 +24,8 @@ def login_required():
 
 @app.route("/")
 def landing():
+    if session.get("user_id"):
+        return redirect(url_for("profile"))
     return render_template("landing.html")
 
 
@@ -99,7 +101,7 @@ def login():
 
     session["user_id"]   = user["id"]
     session["user_name"] = user["name"]
-    return redirect(url_for("landing"))
+    return redirect(url_for("profile"))
 
 
 # ------------------------------------------------------------------ #
@@ -124,7 +126,44 @@ def logout():
 
 @app.route("/profile")
 def profile():
-    return "Profile page — coming in Step 4"
+    user_id = session.get("user_id")
+    if not user_id:
+        return redirect(url_for("login"))
+
+    user = {
+        "name": session.get("user_name", "Demo User"),
+        "email": "demo@spendly.com",
+        "member_since": "January 2026",
+    }
+    stats = {
+        "total_spent": "₹6,300.00",
+        "transaction_count": 8,
+        "top_category": "Shopping",
+    }
+    transactions = [
+        {"date": "Jun 22", "description": "Dinner with friends",  "category": "Food",          "amount": "₹280.00"},
+        {"date": "Jun 18", "description": "Miscellaneous",         "category": "Other",         "amount": "₹450.00"},
+        {"date": "Jun 15", "description": "Clothing",              "category": "Shopping",      "amount": "₹2,200.00"},
+        {"date": "Jun 12", "description": "Movie tickets",         "category": "Entertainment", "amount": "₹600.00"},
+        {"date": "Jun 08", "description": "Pharmacy",              "category": "Health",        "amount": "₹800.00"},
+        {"date": "Jun 05", "description": "Electricity bill",      "category": "Bills",         "amount": "₹1,500.00"},
+        {"date": "Jun 04", "description": "Uber ride",             "category": "Transport",     "amount": "₹120.00"},
+        {"date": "Jun 02", "description": "Lunch at café",         "category": "Food",          "amount": "₹350.00"},
+    ]
+    categories = [
+        {"name": "Shopping",      "amount": "₹2,200", "pct": 35},
+        {"name": "Bills",         "amount": "₹1,500", "pct": 24},
+        {"name": "Health",        "amount": "₹800",   "pct": 13},
+        {"name": "Entertainment", "amount": "₹600",   "pct": 10},
+        {"name": "Food",          "amount": "₹630",   "pct": 10},
+        {"name": "Other",         "amount": "₹450",   "pct": 7},
+        {"name": "Transport",     "amount": "₹120",   "pct": 2},
+    ]
+    return render_template("profile.html",
+                           user=user,
+                           stats=stats,
+                           transactions=transactions,
+                           categories=categories)
 
 
 @app.route("/expenses/add")
